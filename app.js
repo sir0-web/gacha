@@ -337,19 +337,21 @@ async function pull() {
   stage?.classList.remove('omen');
   reveal.className = 'reveal';
 
-  // 第三幕：間を空けずに確変突入
+  // 第三幕：毎回ランダムで異なる確変演出
   await sleep(fast ? 120 : 220);
+  const upgradeTypes = ['rainbow', 'thunder', 'burning', 'prism'];
+  const upgradeType = upgradeTypes[randInt(upgradeTypes.length)];
   $('#rvName').textContent = '確変突入ぅぅぅ！！！';
   $('#rvMeta').textContent = '';
-  reveal.className = 'reveal on upgrade';
-  stage?.classList.add('upgrade');
+  reveal.className = 'reveal on upgrade ' + upgradeType;
+  stage?.classList.add('upgrade', 'upgrade-' + upgradeType);
   machine.classList.add('upgrade-spin');
   sfx.rattle();
   shakeUntil = performance.now() + (fast ? 1400 : 3000);
   wake(fast ? 2 : 4);
-  await sleep(fast ? 850 : 1500);
+  await sleep(fast ? 1100 : 1900);
   machine.classList.remove('upgrade-spin');
-  stage?.classList.remove('upgrade');
+  stage?.classList.remove('upgrade', 'upgrade-rainbow', 'upgrade-thunder', 'upgrade-burning', 'upgrade-prism');
   reveal.className = 'reveal';
 
   // 最終幕へ。暗転してから本抽選を始める
