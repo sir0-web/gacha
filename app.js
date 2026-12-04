@@ -321,17 +321,17 @@ async function playBonusScene(fast) {
     popEl.textContent=chain+' CHAIN!';
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
     tone(330+chain*55,0,.18,'triangle',.07,90);
-    await sleep(760);
+    await sleep(950);
     group.forEach(idx=>{cells[idx].className='puyo empty';});
     boardEl.classList.remove('board-drop'); void boardEl.offsetWidth; boardEl.classList.add('board-drop');
-    await sleep(520);
+    await sleep(650);
     // cascade: shift the board colors for a visible falling/refill effect
     cells.forEach((cell,idx)=>{
       if(cell.classList.contains('empty')){
         cell.className='puyo '+colors[(idx+chain+Math.floor(idx/6))%4]+' puyo-fall';
       }
     });
-    await sleep(420);
+    await sleep(550);
   }
   msgEl.textContent='10連鎖達成！ゲームクリア！';
   $('#puzzleClear').classList.add('clear-show');
