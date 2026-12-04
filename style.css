@@ -544,7 +544,9 @@ textarea { resize: vertical; line-height: 1.6; }
 @keyframes puyoPulse { to { transform:scale(1.2); filter:brightness(1.9); } }
 @keyframes puyoFall { from { transform:translateY(-70px) scale(.8); opacity:.2; } to { transform:translateY(0) scale(1); opacity:1; } }
 @keyframes boardShake { 25% { transform:translateY(7px); } 60% { transform:translateY(-4px); } }
-@keyframes popBurst { 0% { opacity:0; transform:scale(.3) rotate(-12deg); } 35% { opacity:1; transform:scale(1.2) rotate(3deg); } 100% { opacity:0; transform:scale(1.4); } }
+@keyframes popBurst { 0% { opacity:0; transform:scale(.3) rotate(-12deg); } 35% { opacity:1; transform:scale(1.2) rotate(3deg); } 100% { opacity:1; transform:scale(1); } }
+.capsule-orb.winner-orb { background:linear-gradient(135deg,#fff3a0,#ffbd37 55%,#fff); box-shadow:0 0 0 5px #b87929,0 0 75px 35px #ffe16a; }
+.capsule-orb.winner-orb b { color:#a32943; font-size:clamp(28px,7vw,58px); }
 @keyframes capsuleFloat { to { transform:translateY(-12px) rotate(4deg); } }
 @media (max-width:520px) { .puzzle-game { border-radius:0; border-width:2px; } .puzzle-side { width:54px; } .puzzle-board-wrap { height:min(53vh,440px); } .puzzle-arena { gap:5px; } .puzzle-score,.puzzle-next,.puzzle-target { padding:7px 2px; } }
 @media (prefers-reduced-motion:reduce) { .bonus-scene * { animation-duration:.01ms !important; } }
