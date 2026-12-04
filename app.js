@@ -295,7 +295,8 @@ async function playBonusScene(fast) {
       </div>
       <div class="puzzle-message" id="puzzleMessage">同じ色を４つつなげろ！</div>
       <div class="puzzle-bottom"><span>COLOR MATCH</span><b>5 CHAIN CLEAR</b><span>★ FEVER ★</span></div>
-      <div class="puzzle-clear" id="puzzleClear">GAME CLEAR!</div>
+      <div class="puzzle-clear" id="puzzleClear">ステージクリア！</div>
+      <div class="puzzle-reward" id="puzzleReward"><div class="reward-title">報酬カプセル GET！</div><canvas id="rewardCapsuleCanvas" width="480" height="480"></canvas><div class="reward-caption">BONUS REWARD</div></div>
     </div>`;
   const boardEl=$('#puzzleBoard'), chainEl=$('#puzzleChain'), msgEl=$('#puzzleMessage');
   const popEl=$('#puzzlePop'), gauge=$('#puzzleGauge'), score=$('#puzzleScore');
@@ -356,11 +357,20 @@ async function playBonusScene(fast) {
     }
     await sleep(fast?450:650);
   }
-  msgEl.textContent='５連鎖達成！ゲームクリア！';
+  msgEl.textContent='５連鎖達成！';
   $('#puzzleClear').classList.add('clear-show');
   try { tone(880,0,.45,'sine',.12,200); sfx.fanfare(); } catch(e) {}
-  await sleep(fast?850:1200);
-  // ５連鎖後、本命の抽選を確定。結果表示は従来のカプセルオープン画面に戻す
+  await sleep(fast?1000:1500);
+  $('#puzzleClear').classList.remove('clear-show');
+  // ステージクリア後に報酬カプセルを大きく表示
+  drawSingle($('#rewardCapsuleCanvas'), 0, 480);
+  $('#puzzleReward').classList.add('reward-show');
+  msgEl.textContent='報酬カプセル GET！';
+  try { sfx.fanfare(); } catch(e) {}
+  await sleep(fast?1500:2200);
+  $('#puzzleReward').classList.remove('reward-show');
+  await sleep(350);
+  // 報酬演出後、従来のカプセルオープン結果画面へ戻す
   const entry=await drawCommitted();
   root.className='bonus-scene'; root.style.cssText=''; root.innerHTML='';
   return entry;
