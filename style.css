@@ -586,7 +586,7 @@ textarea { resize: vertical; line-height: 1.6; }
 
 
 /* Live-style audience comments during the five-chain bonus */
-.puzzle-comments { position:absolute; z-index:9; inset:0; overflow:hidden; pointer-events:none; }
+.puzzle-comments { position:absolute; z-index:11; inset:0; overflow:hidden; pointer-events:none; }
 .puzzle-comment { position:absolute; max-width:44%; padding:6px 11px; border:1px solid #ffffff55; border-radius:18px; color:#fff; background:#142344df; box-shadow:0 3px 12px #0008; font-size:clamp(12px,2.2vw,20px); font-weight:900; white-space:nowrap; opacity:0; animation:commentFly 2.35s cubic-bezier(.18,.72,.24,1) forwards; }
 .puzzle-comment.left { left:-55%; }
 .puzzle-comment.right { right:-55%; }
