@@ -310,15 +310,28 @@ async function playBonusScene(fast) {
   }
   sfx.rattle();
   await sleep(1100);
+  const chainLines = [
+    'なんでやねん！',
+    'どないやっちゅうねん！',
+    'ええかげんにせえよ！',
+    'まだまだいくで！',
+    'ほんまに止まらへん！',
+    'どないなっとんねん！',
+    'えらいこっちゃで！',
+    'もう誰にも止められへん！',
+    '最後まで見ときや！',
+    'タイガーマスク！'
+  ];
   for(let chain=1;chain<=10;chain++){
     chainEl.textContent=chain+' CHAIN';
     chainEl.classList.remove('chain-hit'); void chainEl.offsetWidth; chainEl.classList.add('chain-hit');
-    msgEl.textContent=chain===10?'10連鎖！！ GAME CLEAR！！':chain+'連鎖！！';
+    msgEl.textContent=chain+'連鎖！！';
     gauge.style.width=(chain*10)+'%';
     const groupStart=(chain*7)%36;
     const group=[groupStart,(groupStart+1)%48,(groupStart+7)%48,(groupStart+8)%48];
     group.forEach((idx,k)=>{ const cell=cells[idx]; cell.classList.add('puyo-ready'); cell.style.setProperty('--pop-delay',(k*70)+'ms'); });
-    popEl.textContent=chain+' CHAIN!';
+    popEl.textContent=chainLines[chain-1];
+    popEl.classList.toggle('final-taiga',chain===10);
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
     tone(330+chain*55,0,.18,'triangle',.07,90);
     await sleep(950);
