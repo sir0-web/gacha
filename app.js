@@ -314,7 +314,8 @@ async function playBonusScene(fast) {
       const side=Math.random()<.5?'left':'right';
       el.classList.add(side);
       el.style.top=(5+Math.random()*88)+'%';
-      el.style.setProperty('--drift',(side==='left'?1:-1)*(18+Math.random()*34)+'vw');
+      // 画面外から反対側まで横切る距離を確保
+      el.style.setProperty('--drift',(side==='left'?1:-1)*(130+Math.random()*25)+'vw');
       el.style.animationDelay=(Math.random()*.35)+'s';
       commentsEl.appendChild(el);
       commentCount++;
@@ -352,6 +353,8 @@ async function playBonusScene(fast) {
     chainEl.classList.remove('chain-hit'); void chainEl.offsetWidth; chainEl.classList.add('chain-hit');
     score.textContent=chain+' / 5';
     gauge.style.width=(chain*20)+'%';
+    // 連鎖が進むほどコメントを増やし、5連鎖直前まで歓声を積み上げる
+    if(chain<5) addComments(chain*3);
     popEl.textContent=chainLines[chain-1];
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
     msgEl.textContent='同じ色が４つつながった！';
@@ -379,8 +382,14 @@ async function playBonusScene(fast) {
   }
   msgEl.textContent='５連鎖達成！';
   $('#puzzleClear').classList.add('clear-show');
+  commentsEl.classList.add('comments-finale');
   try { tone(880,0,.45,'sine',.12,200); sfx.fanfare(); } catch(e) {}
-  await sleep(fast?1000:1500);
+  // 祝福コメントを約3秒間、左右から連続投入して画面を埋める
+  const finaleStart=performance.now();
+  while(performance.now()-finaleStart<3000){
+    addComments(5,true);
+    await sleep(280);
+  }
   $('#puzzleClear').classList.remove('clear-show');
   // ステージクリア後に報酬カプセルを大きく表示
   drawSingle($('#rewardCapsuleCanvas'), 0, 480);
