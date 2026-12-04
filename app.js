@@ -282,100 +282,87 @@ async function drawCommitted() {
 async function playBonusScene(fast) {
   const root = $('#bonusScene');
   const colors = ['coral','sky','lime','violet'];
-  const board = Array.from({length:8},(_,r)=>Array.from({length:6},(_,c)=>colors[(r*3+c*2+Math.floor(r/2))%4]));
   root.className = 'bonus-scene on puzzle';
   root.style.cssText = 'display:flex!important;position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;padding:16px;overflow:hidden;';
   root.innerHTML = `
     <div class="puzzle-game">
-      <div class="puzzle-top"><span>GACHA PUZZLE CHALLENGE</span><b>FEVER MODE</b></div>
+      <div class="puzzle-heading">めざせ５連鎖パズルゲーム！</div>
+      <div class="puzzle-top"><span>GACHA PUZZLE</span><b>FEVER MODE</b></div>
       <div class="puzzle-arena">
-        <div class="puzzle-side"><div class="puzzle-score">SCORE <b id="puzzleScore">000000</b></div><div class="puzzle-next">NEXT <span>🔵 🟣</span></div><div class="puzzle-chain" id="puzzleChain">READY?</div></div>
+        <div class="puzzle-side"><div class="puzzle-score">CHAIN <b id="puzzleScore">0 / 5</b></div><div class="puzzle-chain" id="puzzleChain">READY!</div></div>
         <div class="puzzle-board-wrap"><div class="puzzle-board" id="puzzleBoard"></div><div class="puzzle-pop" id="puzzlePop"></div></div>
-        <div class="puzzle-side puzzle-side-right"><div class="puzzle-target">GOAL<br/><b>10 CHAIN</b></div><div class="puzzle-gauge"><i id="puzzleGauge"></i></div></div>
+        <div class="puzzle-side puzzle-side-right"><div class="puzzle-target">GOAL<br/><b>5 CHAIN</b></div><div class="puzzle-gauge"><i id="puzzleGauge"></i></div></div>
       </div>
-      <div class="puzzle-message" id="puzzleMessage">連鎖をつなげろ！</div>
-      <div class="puzzle-bottom"><span>▲ ▼ ◀ ▶</span><b>10 CHAIN COMBO</b><span>★ FEVER ★</span></div>
+      <div class="puzzle-message" id="puzzleMessage">同じ色を４つつなげろ！</div>
+      <div class="puzzle-bottom"><span>COLOR MATCH</span><b>5 CHAIN CLEAR</b><span>★ FEVER ★</span></div>
       <div class="puzzle-clear" id="puzzleClear">GAME CLEAR!</div>
-      <div class="puzzle-loot" id="puzzleLoot"><span>宝箱 GET!</span><b>🎁</b></div>
-      <div class="puzzle-capsule" id="puzzleCapsule"><div class="capsule-orb"><b>?</b></div><strong>本命カプセル発見！</strong></div>
     </div>`;
   const boardEl=$('#puzzleBoard'), chainEl=$('#puzzleChain'), msgEl=$('#puzzleMessage');
-  const popEl=$('#puzzlePop'), gauge=$('#puzzleGauge');
+  const popEl=$('#puzzlePop'), gauge=$('#puzzleGauge'), score=$('#puzzleScore');
+  const rows=8, cols=6, grid=Array.from({length:rows},()=>Array(cols).fill(null));
   const cells=[];
-  for(let r=0;r<8;r++) for(let c=0;c<6;c++){
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
     const cell=document.createElement('i');
-    cell.className='puyo '+board[r][c];
+    cell.className='puyo empty';
     cell.style.setProperty('--r',r); cell.style.setProperty('--c',c);
     boardEl.appendChild(cell); cells.push(cell);
   }
-  try { sfx.rattle(); } catch (e) { console.warn('bonus sound skipped', e); }
-  await sleep(fast ? 250 : 700);
-  const chainLines = [
-    'なんでやねん！',
-    'どないやっちゅうねん！',
-    'ええかげんにせえよ！',
-    'まだまだいくで！',
-    'ほんまに止まらへん！',
-    'どないなっとんねん！',
-    'えらいこっちゃで！',
-    'もう誰にも止められへん！',
-    '最後まで見ときや！',
-    'タイガーマスク！'
-  ];
-  for(let chain=1;chain<=10;chain++){
+  const cellAt=(r,c)=>cells[r*cols+c];
+  const paint=(r,c,color,extra='')=>{
+    grid[r][c]=color;
+    const el=cellAt(r,c); el.className='puyo '+color+(extra?' '+extra:'');
+  };
+  try { sfx.rattle(); } catch(e) {}
+  // 盤面を上から埋め、ブロックが落下してくる導入にする
+  await sleep(fast?180:420);
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    paint(r,c,color,'puyo-fall');
+    cellAt(r,c).style.animationDelay=(c*18)+'ms';
+  }
+  msgEl.textContent='同じ色のブロックが落ちてくる！';
+  await sleep(fast?550:850);
+  const chainLines=['なんでやねん！','どないやっちゅうねん！','ええかげんにせえよ！','まだまだいくで！','ほんまに止まらへん！'];
+  for(let chain=1;chain<=5;chain++){
+    // 盤面上に同色の2×2（上下左右につながった4個）を作り、実際に同色グループだけを消す
+    const r=1+((chain*3)%5), c=(chain*2)%4, color=colors[(chain-1)%colors.length];
+    [[r,c],[r,c+1],[r+1,c],[r+1,c+1]].forEach(([rr,cc])=>paint(rr,cc,color,'puyo-ready'));
     chainEl.textContent=chain+' CHAIN';
     chainEl.classList.remove('chain-hit'); void chainEl.offsetWidth; chainEl.classList.add('chain-hit');
-    msgEl.textContent=chain+'連鎖！！';
-    gauge.style.width=(chain*10)+'%';
-    const groupStart=(chain*7)%36;
-    const group=[groupStart,(groupStart+1)%48,(groupStart+7)%48,(groupStart+8)%48];
-    group.forEach((idx,k)=>{ const cell=cells[idx]; cell.classList.add('puyo-ready'); cell.style.setProperty('--pop-delay',(k*70)+'ms'); });
+    score.textContent=chain+' / 5';
+    gauge.style.width=(chain*20)+'%';
     popEl.textContent=chainLines[chain-1];
-    popEl.classList.toggle('final-taiga',chain===10);
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
-    try { tone(330+chain*55,0,.18,'triangle',.07,90); } catch (e) { console.warn('chain sound skipped', e); }
-
-    // セリフを大きくポップアップし、盤面の変化を止めて見せる
-    await sleep(fast ? 1800 : 2400);
-    group.forEach(idx=>{cells[idx].className='puyo empty';});
-    boardEl.classList.remove('board-drop'); void boardEl.offsetWidth; boardEl.classList.add('board-drop');
-    await sleep(500);
-    cells.forEach((cell,idx)=>{
-      if(cell.classList.contains('empty')){
-        cell.className='puyo '+colors[(idx+chain+Math.floor(idx/6))%4]+' puyo-fall';
-      }
+    msgEl.textContent='同じ色が４つつながった！';
+    try { tone(330+chain*70,0,.2,'triangle',.08,100); } catch(e) {}
+    // セリフを読める時間だけ停止
+    await sleep(fast?1400:1900);
+    // つながった同色4個を消去
+    [[r,c],[r,c+1],[r+1,c],[r+1,c+1]].forEach(([rr,cc])=>{
+      grid[rr][cc]=null; cellAt(rr,cc).className='puyo empty';
     });
-    await sleep(350);
+    msgEl.textContent='ブロックが消えた！上から落ちてくる！';
+    await sleep(180);
+    // 各列を下に詰め、足りない分を盤面上部から補充して落下させる
+    for(let cc=0;cc<cols;cc++){
+      const survivors=[];
+      for(let rr=rows-1;rr>=0;rr--) if(grid[rr][cc]) survivors.push(grid[rr][cc]);
+      for(let rr=rows-1;rr>=0;rr--){
+        const color=survivors[rows-1-rr] || colors[Math.floor(Math.random()*colors.length)];
+        paint(rr,cc,color,'puyo-fall');
+        const el=cellAt(rr,cc);
+        el.style.animationDelay=((rows-1-rr)*28)+'ms';
+      }
+    }
+    await sleep(fast?450:650);
   }
-  msgEl.textContent='10連鎖達成！ゲームクリア！';
+  msgEl.textContent='５連鎖達成！ゲームクリア！';
   $('#puzzleClear').classList.add('clear-show');
-  try { tone(880,0,.45,'sine',.12,200); sfx.fanfare(); } catch (e) { console.warn('clear sound skipped', e); }
-  await sleep(1300);
-  $('#puzzleClear').classList.remove('clear-show');
-  $('#puzzleLoot').classList.add('loot-show');
-  msgEl.textContent='宝箱からアイテムをゲット！';
-  await sleep(1500);
-  $('#puzzleLoot').classList.remove('loot-show');
-  $('#puzzleCapsule').classList.add('capsule-show');
-  msgEl.textContent='本命カプセルが出現！！';
-
-  // 本命カプセルが出た瞬間に正式抽選し、その場で当選者を表示
-  const entry = await drawCommitted();
-  if (!entry) {
-    root.className='bonus-scene'; root.style.cssText=''; root.innerHTML='';
-    return null;
-  }
-  const orb = $('#puzzleCapsule .capsule-orb');
-  orb.innerHTML = '<b>当選！</b>';
-  orb.classList.add('winner-orb');
-  $('#puzzleCapsule strong').textContent = entry.name;
-  msgEl.textContent='🎉 今回の当選者は…！';
-  try { sfx.fanfare(); } catch (e) { console.warn('winner sound skipped', e); }
-  await sleep(fast ? 2400 : 3200);
-
-  root.className='bonus-scene';
-  root.style.cssText='';
-  root.innerHTML='';
+  try { tone(880,0,.45,'sine',.12,200); sfx.fanfare(); } catch(e) {}
+  await sleep(fast?850:1200);
+  // ５連鎖後、本命の抽選を確定。結果表示は従来のカプセルオープン画面に戻す
+  const entry=await drawCommitted();
+  root.className='bonus-scene'; root.style.cssText=''; root.innerHTML='';
   return entry;
 }
 
