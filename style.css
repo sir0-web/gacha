@@ -583,3 +583,14 @@ textarea { resize: vertical; line-height: 1.6; }
 @keyframes rewardCapsuleFloat { to { transform:translateY(-12px) rotate(5deg) scale(1.04); } }
 @media (max-width:520px) { .puzzle-reward .reward-title { font-size:clamp(20px,5.6vw,30px); } }
 @media (prefers-reduced-motion:reduce) { .puzzle-reward canvas { animation:none; } }
+
+
+/* Live-style audience comments during the five-chain bonus */
+.puzzle-comments { position:absolute; z-index:9; inset:0; overflow:hidden; pointer-events:none; }
+.puzzle-comment { position:absolute; max-width:44%; padding:6px 11px; border:1px solid #ffffff55; border-radius:18px; color:#fff; background:#142344df; box-shadow:0 3px 12px #0008; font-size:clamp(12px,2.2vw,20px); font-weight:900; white-space:nowrap; opacity:0; animation:commentFly 2.35s cubic-bezier(.18,.72,.24,1) forwards; }
+.puzzle-comment.left { left:-55%; }
+.puzzle-comment.right { right:-55%; }
+.puzzle-comment.cheer { z-index:2; color:#fff7a6; background:linear-gradient(110deg,#a72e67ed,#5439a9ed); border:1px solid #ffe77b; font-size:clamp(14px,2.8vw,25px); box-shadow:0 0 18px #ffcf5b99; animation-duration:2.8s; }
+.puzzle-comments.comments-finale .puzzle-comment { animation-duration:2.8s; }
+@keyframes commentFly { 0% { opacity:0; transform:translateX(0) scale(.72) rotate(-3deg); } 12% { opacity:1; } 78% { opacity:1; } 100% { opacity:0; transform:translateX(var(--drift)) scale(1.04) rotate(2deg); } }
+@media (max-width:520px) { .puzzle-comment { max-width:48%; padding:5px 8px; font-size:clamp(10px,2.8vw,15px); } .puzzle-comment.cheer { font-size:clamp(11px,3vw,17px); } }

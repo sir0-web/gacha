@@ -296,10 +296,30 @@ async function playBonusScene(fast) {
       <div class="puzzle-message" id="puzzleMessage">同じ色を４つつなげろ！</div>
       <div class="puzzle-bottom"><span>COLOR MATCH</span><b>5 CHAIN CLEAR</b><span>★ FEVER ★</span></div>
       <div class="puzzle-clear" id="puzzleClear">ステージクリア！</div>
+      <div class="puzzle-comments" id="puzzleComments" aria-hidden="true"></div>
       <div class="puzzle-reward" id="puzzleReward"><div class="reward-title">報酬カプセル GET！</div><canvas id="rewardCapsuleCanvas" width="480" height="480"></canvas><div class="reward-caption">BONUS REWARD</div></div>
     </div>`;
   const boardEl=$('#puzzleBoard'), chainEl=$('#puzzleChain'), msgEl=$('#puzzleMessage');
   const popEl=$('#puzzlePop'), gauge=$('#puzzleGauge'), score=$('#puzzleScore');
+  const commentsEl=$('#puzzleComments');
+  const liveComments=['すごい！','まじかよｗ','どうにかなっちゃいそう','ファンになるわ〜','うますぎる！','えぐいえぐい！','これは熱い！！','まだいけるぞ！','神展開きたｗ','見てて気持ちいい'];
+  const cheerComments=['おめ！','おめでとう〜！！','やりおった〜！！','これは伝説ｗ','拍手！！👏','最高すぎる！','天才かよ！','ナイス５連鎖！！','88888888','優勝！！'];
+  let commentCount=0;
+  const addComments=(count,final=false)=>{
+    const words=final?cheerComments:liveComments;
+    for(let i=0;i<count;i++){
+      const el=document.createElement('span');
+      el.className='puzzle-comment'+(final?' cheer':'');
+      el.textContent=words[Math.floor(Math.random()*words.length)];
+      const side=Math.random()<.5?'left':'right';
+      el.classList.add(side);
+      el.style.top=(5+Math.random()*88)+'%';
+      el.style.setProperty('--drift',(side==='left'?1:-1)*(18+Math.random()*34)+'vw');
+      el.style.animationDelay=(Math.random()*.35)+'s';
+      commentsEl.appendChild(el);
+      commentCount++;
+    }
+  };
   const rows=8, cols=6, grid=Array.from({length:rows},()=>Array(cols).fill(null));
   const cells=[];
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
