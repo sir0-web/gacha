@@ -285,6 +285,7 @@ async function playBonusScene(fast) {
   const colorEmoji = {coral:'🔴',sky:'🔵',lime:'🟢',violet:'🟣'};
   const board = Array.from({length:8},(_,r)=>Array.from({length:6},(_,c)=>colors[(r*3+c*2+Math.floor(r/2))%4]));
   root.className = 'bonus-scene on puzzle';
+  root.style.cssText = 'display:flex!important;position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;padding:16px;overflow:hidden;';
   root.innerHTML = `
     <div class="puzzle-game">
       <div class="puzzle-top"><span>GACHA PUZZLE CHALLENGE</span><b>FEVER MODE</b></div>
@@ -308,8 +309,8 @@ async function playBonusScene(fast) {
     cell.style.setProperty('--r',r); cell.style.setProperty('--c',c);
     boardEl.appendChild(cell); cells.push(cell);
   }
-  sfx.rattle();
-  await sleep(1100);
+  try { sfx.rattle(); } catch (e) { console.warn('bonus sound skipped', e); }
+  await sleep(fast ? 250 : 700);
   const chainLines = [
     'なんでやねん！',
     'どないやっちゅうねん！',
@@ -333,7 +334,7 @@ async function playBonusScene(fast) {
     popEl.textContent=chainLines[chain-1];
     popEl.classList.toggle('final-taiga',chain===10);
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
-    tone(330+chain*55,0,.18,'triangle',.07,90);
+    try { tone(330+chain*55,0,.18,'triangle',.07,90); } catch (e) { console.warn('chain sound skipped', e); }
     await sleep(950);
     group.forEach(idx=>{cells[idx].className='puyo empty';});
     boardEl.classList.remove('board-drop'); void boardEl.offsetWidth; boardEl.classList.add('board-drop');
@@ -348,7 +349,7 @@ async function playBonusScene(fast) {
   }
   msgEl.textContent='10連鎖達成！ゲームクリア！';
   $('#puzzleClear').classList.add('clear-show');
-  tone(880,0,.45,'sine',.12,200); sfx.fanfare();
+  try { tone(880,0,.45,'sine',.12,200); sfx.fanfare(); } catch (e) { console.warn('clear sound skipped', e); }
   await sleep(1400);
   $('#puzzleClear').classList.remove('clear-show');
   $('#puzzleLoot').classList.add('loot-show');
@@ -359,6 +360,7 @@ async function playBonusScene(fast) {
   msgEl.textContent='このカプセルが本命だ！！';
   await sleep(1900);
   root.className='bonus-scene';
+  root.style.cssText='';
   root.innerHTML='';
 }
 
