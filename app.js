@@ -321,6 +321,15 @@ async function playBonusScene(fast) {
       commentCount++;
     }
   };
+  let commentStreamActive=false;
+  const runCommentStream=async()=>{
+    commentStreamActive=true;
+    while(commentStreamActive){
+      // 連鎖進行とは独立して、左右からばらけた間隔でコメントを流す
+      addComments(Math.random()<.32?2:1);
+      await sleep(520+Math.random()*520);
+    }
+  };
   const rows=8, cols=6, grid=Array.from({length:rows},()=>Array(cols).fill(null));
   const cells=[];
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
@@ -345,6 +354,8 @@ async function playBonusScene(fast) {
   msgEl.textContent='同じ色のブロックが落ちてくる！';
   await sleep(fast?550:850);
   const chainLines=['なんでやねん！','どないやっちゅうねん！','ええかげんにせえよ！','まだまだいくで！','ほんまに止まらへん！'];
+  // 1連鎖目の開始から、5連鎖終了までコメントを独立して流し続ける
+  const commentStream=runCommentStream();
   for(let chain=1;chain<=5;chain++){
     // 盤面上に同色の2×2（上下左右につながった4個）を作り、実際に同色グループだけを消す
     const r=1+((chain*3)%5), c=(chain*2)%4, color=colors[(chain-1)%colors.length];
@@ -353,8 +364,6 @@ async function playBonusScene(fast) {
     chainEl.classList.remove('chain-hit'); void chainEl.offsetWidth; chainEl.classList.add('chain-hit');
     score.textContent=chain+' / 5';
     gauge.style.width=(chain*20)+'%';
-    // 連鎖が進むほどコメントを増やし、5連鎖直前まで歓声を積み上げる
-    if(chain<5) addComments(chain*3);
     popEl.textContent=chainLines[chain-1];
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
     msgEl.textContent='同じ色が４つつながった！';
@@ -380,6 +389,8 @@ async function playBonusScene(fast) {
     }
     await sleep(fast?450:650);
   }
+  commentStreamActive=false;
+  await commentStream;
   msgEl.textContent='５連鎖達成！';
   $('#puzzleClear').classList.add('clear-show');
   commentsEl.classList.add('comments-finale');
@@ -387,8 +398,8 @@ async function playBonusScene(fast) {
   // 祝福コメントを約3秒間、左右から連続投入して画面を埋める
   const finaleStart=performance.now();
   while(performance.now()-finaleStart<3000){
-    addComments(5,true);
-    await sleep(280);
+    addComments(2,true);
+    await sleep(620);
   }
   $('#puzzleClear').classList.remove('clear-show');
   // ステージクリア後に報酬カプセルを大きく表示
