@@ -485,3 +485,68 @@ textarea { resize: vertical; line-height: 1.6; }
   .reveal.upgrade.rainbow::before, .reveal.upgrade.thunder::before,
   .reveal.upgrade.burning::before, .reveal.upgrade.prism::before { animation:none; }
 }
+
+
+/* ---------- genre-changing bonus mini-game scenes ---------- */
+.bonus-scene {
+  position:fixed; inset:0; z-index:70; display:none; overflow:hidden;
+  background:#080b19; color:#fff; font-family:inherit;
+}
+.bonus-scene.on { display:grid; place-items:center; animation:bonusIn .35s ease-out both; }
+.bonus-frame { position:relative; width:min(100vw,1100px); height:min(100dvh,720px); overflow:hidden; isolation:isolate; }
+.bonus-hud { position:absolute; z-index:5; top:5%; left:5%; right:5%; display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:900; letter-spacing:.08em; font-size:clamp(11px,2vw,18px); text-shadow:0 2px 5px #000; }
+.bonus-hud b { font-size:clamp(19px,4vw,34px); color:#ffe78c; }
+.bonus-caption { position:absolute; z-index:7; bottom:7%; left:4%; right:4%; text-align:center; font-weight:900; font-size:clamp(18px,4vw,32px); text-shadow:0 3px 7px #000; }
+.bonus-capsule { position:absolute; z-index:9; left:50%; top:49%; width:clamp(72px,15vw,132px); aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%) scale(.05) rotate(-200deg); opacity:0; background:linear-gradient(#ff5a6d 0 48%,#fff 49% 100%); border:7px solid #fff; box-shadow:0 0 0 5px #e6a93b,0 0 45px 18px #ffe36d; display:grid; place-items:center; }
+.bonus-capsule::after { content:""; position:absolute; top:46%; left:0; right:0; height:8px; background:#e5a52c; }
+.bonus-capsule b { position:relative; z-index:1; color:#a52c42; font-size:clamp(30px,7vw,58px); }
+.bonus-capsule span { position:absolute; top:13%; left:22%; width:24%; height:15%; border-radius:50%; background:#fff; filter:blur(2px); }
+.bonus-scene.on .bonus-capsule { animation:capsuleDrop .95s cubic-bezier(.18,.9,.3,1.25) 1.55s forwards; }
+.bonus-capsule-label { position:absolute; z-index:9; top:68%; left:0; right:0; text-align:center; font-weight:1000; font-size:clamp(16px,3vw,25px); letter-spacing:.18em; opacity:0; color:#fff3a5; text-shadow:0 0 12px #ffb52e; }
+.bonus-scene.on .bonus-capsule-label { animation:bonusLabel .5s ease 2.15s forwards; }
+@keyframes bonusIn { from { opacity:0; } to { opacity:1; } }
+@keyframes capsuleDrop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.05) rotate(-200deg); } 65% { opacity:1; transform:translate(-50%,-50%) scale(1.2) rotate(18deg); } 100% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); } }
+@keyframes bonusLabel { to { opacity:1; } }
+
+/* RPG battle field */
+.bonus-scene.rpg { background:linear-gradient(#172b4b 0%,#446c7b 52%,#162b25 53%,#08140f 100%); }
+.bonus-rpg { position:absolute; inset:15% 0 25%; background:radial-gradient(ellipse at 50% 82%,#6f9856 0 18%,transparent 65%); }
+.rpg-enemy { position:absolute; left:50%; top:13%; transform:translateX(-50%); font-size:clamp(86px,19vw,170px); animation:enemyHit 2.1s ease-in-out both; }
+.enemy-shadow { position:absolute; left:10%; right:10%; bottom:4%; height:15%; border-radius:50%; background:#07120d99; filter:blur(9px); }
+.enemy-body { position:relative; filter:drop-shadow(0 14px 8px #0008); }
+.rpg-enemy i { position:absolute; right:-8%; top:-12%; color:#ffe36a; font-size:40px; }
+.rpg-hit { position:absolute; left:50%; top:30%; font-size:clamp(24px,6vw,58px); font-weight:1000; color:#fff26d; text-shadow:4px 4px #bd3a20; opacity:0; animation:hitText .55s ease 1.05s both; }
+.rpg-hero { position:absolute; left:12%; bottom:2%; font-size:clamp(54px,12vw,100px); }
+.bonus-command { position:absolute; bottom:14%; left:5%; right:5%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:12px; border:3px solid #d6d9f2; border-radius:12px; background:#101a3bea; box-shadow:0 0 0 4px #28375b; font-size:clamp(11px,2vw,17px); text-align:center; }
+.bonus-command b { color:#ffe78c; }
+
+/* Fighting game */
+.bonus-scene.fighter { background:linear-gradient(#29365b 0 62%,#8b6a47 63%,#30251f 100%); }
+.bonus-fight { position:absolute; inset:17% 0 20%; background:linear-gradient(transparent 75%,#30251f 76%); }
+.fighter { position:absolute; bottom:12%; font-size:clamp(86px,18vw,160px); filter:drop-shadow(0 10px 5px #0009); }
+.fighter-left { left:12%; animation:fighterStrike 1.2s ease-in-out both; }
+.fighter-right { right:13%; transform:scaleX(-1); animation:fighterStagger 1.2s ease-in-out both; }
+.fight-impact { position:absolute; left:50%; top:35%; font-size:clamp(100px,22vw,190px); color:#fff47c; opacity:0; animation:impactBurst .55s ease .9s both; }
+.break-crate { position:absolute; left:50%; bottom:4%; transform:translateX(-50%); border:5px solid #a66a30; background:repeating-linear-gradient(45deg,#a66a30 0 12px,#d49a4d 12px 24px); padding:14px 30px; font-size:24px; font-weight:900; box-shadow:0 8px 0 #603b1c; animation:crateBreak 1.2s ease 1s both; }
+.bonus-scene.fighter .bonus-capsule { top:57%; }
+@keyframes fighterStrike { 0% { transform:translateX(-80px); } 45%,100% { transform:translateX(65px) rotate(-12deg); } }
+@keyframes fighterStagger { 0%,45% { transform:scaleX(-1); } 100% { transform:scaleX(-1) translateX(55px) rotate(20deg); } }
+@keyframes crateBreak { 0%,50% { opacity:1; } 100% { opacity:0; transform:translate(-50%,80px) rotate(20deg) scale(.2); } }
+@keyframes impactBurst { 0% { opacity:0; transform:scale(.1) rotate(-30deg); } 50% { opacity:1; transform:scale(1.3); } 100% { opacity:0; transform:scale(1.8); } }
+
+/* Kart racing */
+.bonus-scene.kart { background:linear-gradient(#62b6ed 0 55%,#72b95b 56% 70%,#4b4b4b 71%); }
+.bonus-race { position:absolute; inset:18% 0 18%; overflow:hidden; }
+.race-track { position:absolute; left:-20%; right:-20%; bottom:0; height:70%; transform:perspective(250px) rotateX(24deg); background:repeating-linear-gradient(90deg,#555 0 15%,#777 15% 30%); border-top:12px solid #fff; }
+.kart-player { position:absolute; left:18%; bottom:9%; font-size:clamp(65px,15vw,130px); animation:kartBounce 1.7s ease-in-out both; }
+.kart-shell { position:absolute; left:48%; top:28%; font-size:clamp(58px,12vw,108px); animation:shellFly 1.4s ease-in-out both; }
+.kart-hit { position:absolute; left:58%; top:25%; font-size:clamp(30px,7vw,65px); color:#fff26d; font-weight:1000; text-shadow:4px 4px #d43d22; opacity:0; animation:hitText .5s ease 1s both; }
+@keyframes kartBounce { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-25px) rotate(3deg); } }
+@keyframes shellFly { 0% { transform:translate(-150px,80px) rotate(0); } 80% { transform:translate(80px,-35px) rotate(500deg); } 100% { transform:translate(110px,-15px) rotate(620deg); opacity:0; } }
+@keyframes enemyHit { 0%,55% { transform:translateX(-50%) scale(1); } 100% { transform:translateX(-50%) scale(.35) rotate(28deg); opacity:0; } }
+@keyframes hitText { 0% { opacity:0; transform:scale(.3); } 40% { opacity:1; transform:scale(1.25); } 100% { opacity:0; transform:scale(1.6); } }
+@media (max-width:520px) {
+ .bonus-command { grid-template-columns:repeat(2,1fr); bottom:12%; }
+ .bonus-caption { bottom:4%; }
+}
+@media (prefers-reduced-motion:reduce) { .bonus-scene * { animation-duration:.01ms !important; } }

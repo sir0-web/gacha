@@ -277,6 +277,40 @@ async function drawCommitted() {
   return null;
 }
 
+
+async function playBonusScene(fast) {
+  const root = $('#bonusScene');
+  const types = ['rpg', 'fighter', 'kart'];
+  const type = types[randInt(types.length)];
+  const scenes = {
+    rpg: `<div class="bonus-hud"><span>FIELD BATTLE</span><b>ENEMY ENCOUNTER!</b><span>HP 100 / MP 42</span></div>
+      <div class="bonus-rpg">
+        <div class="rpg-enemy"><span class="enemy-shadow"></span><span class="enemy-body">👾</span><i>★</i></div>
+        <div class="rpg-hit">148 DAMAGE!</div>
+        <div class="rpg-hero">🧙</div>
+      </div>
+      <div class="bonus-command"><b>たたかう</b><span>じゅもん</span><span>どうぐ</span><span>ぼうぎょ</span></div>
+      <div class="bonus-caption">モンスターをたおした！</div>`,
+    fighter: `<div class="bonus-hud"><span>ROUND 2</span><b>FIGHT!</b><span>TIME  18</span></div>
+      <div class="bonus-fight">
+        <div class="fighter fighter-left">🥋</div><div class="fight-impact">✦</div><div class="fighter fighter-right">🥷</div>
+        <div class="break-crate">木箱</div>
+      </div>
+      <div class="bonus-caption">ステージの障害物が BREAK!!</div>`,
+    kart: `<div class="bonus-hud"><span>FINAL LAP</span><b>RACE!</b><span>ITEM ★</span></div>
+      <div class="bonus-race"><div class="race-track"></div><div class="kart-player">🏎️</div><div class="kart-shell">🐢</div><div class="kart-hit">BOOM!</div></div>
+      <div class="bonus-caption">アイテム命中！何かが飛び出した！</div>`
+  };
+  root.className = 'bonus-scene on ' + type;
+  root.innerHTML = `<div class="bonus-frame">${scenes[type]}<div class="bonus-capsule"><span></span><b>?</b></div><div class="bonus-capsule-label">GET ITEM!</div></div>`;
+  sfx.rattle();
+  shakeUntil = performance.now() + (fast ? 1800 : 3200);
+  wake(fast ? 2 : 4);
+  await sleep(fast ? 3000 : 5200);
+  root.className = 'bonus-scene';
+  root.innerHTML = '';
+}
+
 async function pull() {
   if (reveal.classList.contains('on')) { if (!busy) closeReveal(); return; }
   if (busy) return;
@@ -337,22 +371,10 @@ async function pull() {
   stage?.classList.remove('omen');
   reveal.className = 'reveal';
 
-  // 第三幕：毎回ランダムで異なる確変演出
+  // 第三幕：ジャンルごと異なるミニゲーム演出。最後に本物のカプセルが出現
   await sleep(fast ? 120 : 220);
-  const upgradeTypes = ['rainbow', 'thunder', 'burning', 'prism'];
-  const upgradeType = upgradeTypes[randInt(upgradeTypes.length)];
-  $('#rvName').textContent = '確変突入ぅぅぅ！！！';
-  $('#rvMeta').textContent = '';
-  reveal.className = 'reveal on upgrade ' + upgradeType;
-  stage?.classList.add('upgrade', 'upgrade-' + upgradeType);
-  machine.classList.add('upgrade-spin');
-  sfx.rattle();
-  shakeUntil = performance.now() + (fast ? 1400 : 3000);
-  wake(fast ? 2 : 4);
-  await sleep(fast ? 1100 : 1900);
-  machine.classList.remove('upgrade-spin');
-  stage?.classList.remove('upgrade', 'upgrade-rainbow', 'upgrade-thunder', 'upgrade-burning', 'upgrade-prism');
   reveal.className = 'reveal';
+  await playBonusScene(fast);
 
   // 最終幕へ。暗転してから本抽選を始める
   await sleep(fast ? 220 : 450);
