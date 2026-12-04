@@ -278,37 +278,75 @@ async function drawCommitted() {
 }
 
 
+
 async function playBonusScene(fast) {
   const root = $('#bonusScene');
-  const types = ['rpg', 'fighter', 'kart'];
-  const type = types[randInt(types.length)];
-  const scenes = {
-    rpg: `<div class="bonus-hud"><span>FIELD BATTLE</span><b>ENEMY ENCOUNTER!</b><span>HP 100 / MP 42</span></div>
-      <div class="bonus-rpg">
-        <div class="rpg-enemy"><span class="enemy-shadow"></span><span class="enemy-body">👾</span><i>★</i></div>
-        <div class="rpg-hit">148 DAMAGE!</div>
-        <div class="rpg-hero">🧙</div>
+  const colors = ['coral','sky','lime','violet'];
+  const colorEmoji = {coral:'🔴',sky:'🔵',lime:'🟢',violet:'🟣'};
+  const board = Array.from({length:8},(_,r)=>Array.from({length:6},(_,c)=>colors[(r*3+c*2+Math.floor(r/2))%4]));
+  root.className = 'bonus-scene on puzzle';
+  root.innerHTML = `
+    <div class="puzzle-game">
+      <div class="puzzle-top"><span>GACHA PUZZLE CHALLENGE</span><b>FEVER MODE</b></div>
+      <div class="puzzle-arena">
+        <div class="puzzle-side"><div class="puzzle-score">SCORE <b id="puzzleScore">000000</b></div><div class="puzzle-next">NEXT <span>🔵 🟣</span></div><div class="puzzle-chain" id="puzzleChain">READY?</div></div>
+        <div class="puzzle-board-wrap"><div class="puzzle-board" id="puzzleBoard"></div><div class="puzzle-pop" id="puzzlePop"></div></div>
+        <div class="puzzle-side puzzle-side-right"><div class="puzzle-target">GOAL<br/><b>10 CHAIN</b></div><div class="puzzle-gauge"><i id="puzzleGauge"></i></div></div>
       </div>
-      <div class="bonus-command"><b>たたかう</b><span>じゅもん</span><span>どうぐ</span><span>ぼうぎょ</span></div>
-      <div class="bonus-caption">モンスターをたおした！</div>`,
-    fighter: `<div class="bonus-hud"><span>ROUND 2</span><b>FIGHT!</b><span>TIME  18</span></div>
-      <div class="bonus-fight">
-        <div class="fighter fighter-left">🥋</div><div class="fight-impact">✦</div><div class="fighter fighter-right">🥷</div>
-        <div class="break-crate">木箱</div>
-      </div>
-      <div class="bonus-caption">ステージの障害物が BREAK!!</div>`,
-    kart: `<div class="bonus-hud"><span>FINAL LAP</span><b>RACE!</b><span>ITEM ★</span></div>
-      <div class="bonus-race"><div class="race-track"></div><div class="kart-player">🏎️</div><div class="kart-shell">🐢</div><div class="kart-hit">BOOM!</div></div>
-      <div class="bonus-caption">アイテム命中！何かが飛び出した！</div>`
-  };
-  root.className = 'bonus-scene on ' + type;
-  root.innerHTML = `<div class="bonus-frame">${scenes[type]}<div class="bonus-capsule"><span></span><b>?</b></div><div class="bonus-capsule-label">GET ITEM!</div></div>`;
+      <div class="puzzle-message" id="puzzleMessage">連鎖をつなげろ！</div>
+      <div class="puzzle-bottom"><span>▲ ▼ ◀ ▶</span><b>10 CHAIN COMBO</b><span>★ FEVER ★</span></div>
+      <div class="puzzle-clear" id="puzzleClear">GAME CLEAR!</div>
+      <div class="puzzle-loot" id="puzzleLoot"><span>宝箱 GET!</span><b>🎁</b></div>
+      <div class="puzzle-capsule" id="puzzleCapsule"><div class="capsule-orb"><b>?</b></div><strong>本命カプセル発見！</strong></div>
+    </div>`;
+  const boardEl=$('#puzzleBoard'), chainEl=$('#puzzleChain'), msgEl=$('#puzzleMessage');
+  const popEl=$('#puzzlePop'), gauge=$('#puzzleGauge');
+  const cells=[];
+  for(let r=0;r<8;r++) for(let c=0;c<6;c++){
+    const cell=document.createElement('i');
+    cell.className='puyo '+board[r][c];
+    cell.style.setProperty('--r',r); cell.style.setProperty('--c',c);
+    boardEl.appendChild(cell); cells.push(cell);
+  }
   sfx.rattle();
-  shakeUntil = performance.now() + (fast ? 1800 : 3200);
-  wake(fast ? 2 : 4);
-  await sleep(fast ? 3000 : 5200);
-  root.className = 'bonus-scene';
-  root.innerHTML = '';
+  await sleep(1100);
+  for(let chain=1;chain<=10;chain++){
+    chainEl.textContent=chain+' CHAIN';
+    chainEl.classList.remove('chain-hit'); void chainEl.offsetWidth; chainEl.classList.add('chain-hit');
+    msgEl.textContent=chain===10?'10連鎖！！ GAME CLEAR！！':chain+'連鎖！！';
+    gauge.style.width=(chain*10)+'%';
+    const groupStart=(chain*7)%36;
+    const group=[groupStart,(groupStart+1)%48,(groupStart+7)%48,(groupStart+8)%48];
+    group.forEach((idx,k)=>{ const cell=cells[idx]; cell.classList.add('puyo-ready'); cell.style.setProperty('--pop-delay',(k*70)+'ms'); });
+    popEl.textContent=chain+' CHAIN!';
+    popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
+    tone(330+chain*55,0,.18,'triangle',.07,90);
+    await sleep(950);
+    group.forEach(idx=>{cells[idx].className='puyo empty';});
+    boardEl.classList.remove('board-drop'); void boardEl.offsetWidth; boardEl.classList.add('board-drop');
+    await sleep(650);
+    // cascade: shift the board colors for a visible falling/refill effect
+    cells.forEach((cell,idx)=>{
+      if(cell.classList.contains('empty')){
+        cell.className='puyo '+colors[(idx+chain+Math.floor(idx/6))%4]+' puyo-fall';
+      }
+    });
+    await sleep(550);
+  }
+  msgEl.textContent='10連鎖達成！ゲームクリア！';
+  $('#puzzleClear').classList.add('clear-show');
+  tone(880,0,.45,'sine',.12,200); sfx.fanfare();
+  await sleep(1400);
+  $('#puzzleClear').classList.remove('clear-show');
+  $('#puzzleLoot').classList.add('loot-show');
+  msgEl.textContent='宝箱からアイテムをゲット！';
+  await sleep(1700);
+  $('#puzzleLoot').classList.remove('loot-show');
+  $('#puzzleCapsule').classList.add('capsule-show');
+  msgEl.textContent='このカプセルが本命だ！！';
+  await sleep(1900);
+  root.className='bonus-scene';
+  root.innerHTML='';
 }
 
 async function pull() {
