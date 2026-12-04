@@ -282,7 +282,6 @@ async function drawCommitted() {
 async function playBonusScene(fast) {
   const root = $('#bonusScene');
   const colors = ['coral','sky','lime','violet'];
-  const colorEmoji = {coral:'🔴',sky:'🔵',lime:'🟢',violet:'🟣'};
   const board = Array.from({length:8},(_,r)=>Array.from({length:6},(_,c)=>colors[(r*3+c*2+Math.floor(r/2))%4]));
   root.className = 'bonus-scene on puzzle';
   root.style.cssText = 'display:flex!important;position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;padding:16px;overflow:hidden;';
@@ -335,33 +334,49 @@ async function playBonusScene(fast) {
     popEl.classList.toggle('final-taiga',chain===10);
     popEl.classList.remove('pop-show'); void popEl.offsetWidth; popEl.classList.add('pop-show');
     try { tone(330+chain*55,0,.18,'triangle',.07,90); } catch (e) { console.warn('chain sound skipped', e); }
-    await sleep(950);
+
+    // セリフを大きくポップアップし、盤面の変化を止めて見せる
+    await sleep(fast ? 1800 : 2400);
     group.forEach(idx=>{cells[idx].className='puyo empty';});
     boardEl.classList.remove('board-drop'); void boardEl.offsetWidth; boardEl.classList.add('board-drop');
-    await sleep(650);
-    // cascade: shift the board colors for a visible falling/refill effect
+    await sleep(500);
     cells.forEach((cell,idx)=>{
       if(cell.classList.contains('empty')){
         cell.className='puyo '+colors[(idx+chain+Math.floor(idx/6))%4]+' puyo-fall';
       }
     });
-    await sleep(550);
+    await sleep(350);
   }
   msgEl.textContent='10連鎖達成！ゲームクリア！';
   $('#puzzleClear').classList.add('clear-show');
   try { tone(880,0,.45,'sine',.12,200); sfx.fanfare(); } catch (e) { console.warn('clear sound skipped', e); }
-  await sleep(1400);
+  await sleep(1300);
   $('#puzzleClear').classList.remove('clear-show');
   $('#puzzleLoot').classList.add('loot-show');
   msgEl.textContent='宝箱からアイテムをゲット！';
-  await sleep(1700);
+  await sleep(1500);
   $('#puzzleLoot').classList.remove('loot-show');
   $('#puzzleCapsule').classList.add('capsule-show');
-  msgEl.textContent='このカプセルが本命だ！！';
-  await sleep(1900);
+  msgEl.textContent='本命カプセルが出現！！';
+
+  // 本命カプセルが出た瞬間に正式抽選し、その場で当選者を表示
+  const entry = await drawCommitted();
+  if (!entry) {
+    root.className='bonus-scene'; root.style.cssText=''; root.innerHTML='';
+    return null;
+  }
+  const orb = $('#puzzleCapsule .capsule-orb');
+  orb.innerHTML = '<b>当選！</b>';
+  orb.classList.add('winner-orb');
+  $('#puzzleCapsule strong').textContent = entry.name;
+  msgEl.textContent='🎉 今回の当選者は…！';
+  try { sfx.fanfare(); } catch (e) { console.warn('winner sound skipped', e); }
+  await sleep(fast ? 2400 : 3200);
+
   root.className='bonus-scene';
   root.style.cssText='';
   root.innerHTML='';
+  return entry;
 }
 
 async function pull() {
@@ -376,7 +391,6 @@ async function pull() {
     busy = false; render(); return;
   }
 
-  // 最初の名前は演出上の候補表示。履歴・残数・共有データには記録しない
   const preview = candidates[randInt(candidates.length)];
   const previewIt = { id: preview.id, c: preview.c };
   syncBodies(previewIt);
@@ -391,7 +405,6 @@ async function pull() {
     machine.classList.remove('spin');
   };
 
-  // 第一幕：いつもの抽選。名前を見せて、期待を持たせる
   await spinMachine(fast ? 500 : 1450, fast ? 450 : 1300, fast ? 5 : 14);
   drawSingle($('#outCanvas'), previewIt.c);
   $('#outlet').classList.add('show');
@@ -406,14 +419,12 @@ async function pull() {
   reveal.className = 'reveal on preview';
   await sleep(2000);
 
-  // 当選者が出た直後に強い閃光。その光の中から違和感演出へ
   reveal.className = 'reveal on flash';
   stage?.classList.add('flash');
   tone(660, 0, fast ? .28 : .42, 'sine', .11, 150);
   await sleep(fast ? 220 : 420);
   stage?.classList.remove('flash');
 
-  // 第二幕：光が落ち着いたところで違和感を見せる
   $('#rvName').textContent = 'おや、、ガチャの様子が、、、';
   reveal.className = 'reveal on omen';
   stage?.classList.add('omen');
@@ -424,49 +435,31 @@ async function pull() {
   stage?.classList.remove('omen');
   reveal.className = 'reveal';
 
-  // 第三幕：ジャンルごと異なるミニゲーム演出。最後に本物のカプセルが出現
   await sleep(fast ? 120 : 220);
   reveal.className = 'reveal';
-  await playBonusScene(fast);
-
-  // 最終幕へ。暗転してから本抽選を始める
-  await sleep(fast ? 220 : 450);
-  $('#rvName').textContent = 'うぇいうぇいうぇいいぃぃぃ！';
-  $('#rvMeta').textContent = '';
-  reveal.className = 'reveal on preview';
-  await sleep(fast ? 350 : 650);
-  await spinMachine(fast ? 650 : 1500, fast ? 600 : 1300, fast ? 8 : 16);
-  const entry = await drawCommitted();
+  const entry = await playBonusScene(fast);
   if (!entry) {
     reveal.className = 'reveal';
     busy = false; render(); return;
   }
 
-  // ここで初めて正式確定。履歴・残数・共有データに反映
+  // カプセル内で発表した当選者を通常の結果画面にも引き継ぐ
   const it = { id: entry.itemId, c: entry.c };
-  // 当選確定後に画面の残数・当選済み表示・履歴を即時更新
   render();
   syncBodies(it);
   drawSingle($('#outCanvas'), it.c);
-  $('#outlet').classList.add('show');
-  sfx.drop();
-  await sleep(fast ? 250 : 650);
-  $('#outlet').classList.remove('show');
   drawSingle($('#halfTop'), it.c, 480);
   drawSingle($('#halfBot'), it.c, 480);
   reveal.className = 'reveal on';
   $('#rvName').textContent = entry.name;
   const left = pool().length;
   $('#rvMeta').textContent = `No.${entry.no} ・ ${entry.round}周目 ・ ` + (left ? `残り ${left}` : '全部出ました！');
-  await sleep(fast ? 180 : 450);
-  reveal.classList.add('shake'); sfx.rattle();
-  await sleep(fast ? 250 : 800);
-  reveal.classList.remove('shake');
   reveal.classList.add('open');
   sfx.fanfare(); confetti();
   busy = false; renderControls();
   $('#rvOk').focus();
 }
+
 function closeReveal() {
   reveal.className = 'reveal';
   $('#confetti').textContent = '';
